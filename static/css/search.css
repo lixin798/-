@@ -1,0 +1,736 @@
+[v-cloak] {
+    display: none;
+}
+
+/* 搜索页面容器 */
+.search-container {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.05);
+    padding: 20px;
+    margin-bottom: 20px;
+    animation: fadeInUp 0.6s ease-out;
+}
+
+/* 搜索头部 */
+.search-header {
+    margin-bottom: 30px;
+}
+
+/* 主搜索框 */
+.main-search {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    animation: slideInRight 0.5s ease-out;
+}
+
+.main-search .el-input {
+    flex: 1;
+}
+
+.main-search .el-button {
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* 重置按钮样式 */
+.main-search .el-button[icon="el-icon-refresh-left"] {
+    background-color: #909399;
+    border-color: #909399;
+    color: #fff;
+}
+
+.main-search .el-button[icon="el-icon-refresh-left"]:hover {
+    background-color: #a6a9ad;
+    border-color: #a6a9ad;
+}
+
+/* 高级搜索区域 */
+.advanced-search {
+    margin: 15px 0;
+    padding: 15px;
+    background: #f5f7fa;
+    border-radius: 8px;
+    border: 1px solid #ebeef5;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.advanced-search.collapsed {
+    transform: scaleY(0);
+    height: 0;
+    padding: 0;
+    opacity: 0;
+}
+
+/* 高级搜索切换按钮 */
+.advanced-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    color: #409EFF;
+    cursor: pointer;
+    padding: 10px;
+    margin-top: 10px;
+}
+
+.advanced-toggle i {
+    transition: transform 0.3s;
+}
+
+.advanced-toggle i.is-active {
+    transform: rotate(180deg);
+}
+
+/* 搜索结果区域 */
+.search-results {
+    background: transparent;
+    padding: 0;
+    box-shadow: none;
+    animation: fadeInUp 0.7s ease-out;
+}
+
+/* 结果头部 */
+.results-header {
+    margin-bottom: 20px;
+    color: #606266;
+    font-size: 14px;
+}
+
+/* 结果列表动画 */
+.list-enter-active,
+.list-leave-active {
+    transition: all 0.5s ease;
+}
+
+.list-enter,
+.list-leave-to {
+    opacity: 0;
+    transform: translateY(30px);
+}
+
+/* 结果项样式 */
+.result-item {
+    border: 1px solid #ebeef5;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 15px;
+    transition: all 0.3s;
+    animation: fadeIn 0.5s ease-out;
+    animation-fill-mode: both;
+}
+
+.result-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    border-color: #409EFF;
+}
+
+.result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.result-title {
+    font-size: 16px;
+    font-weight: 500;
+    color: #303133;
+}
+
+.result-code {
+    color: #909399;
+    font-size: 14px;
+}
+
+.result-content {
+    margin-bottom: 15px;
+}
+
+.result-desc {
+    color: #606266;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 10px;
+}
+
+.result-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.result-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.result-time {
+    color: #909399;
+    font-size: 12px;
+}
+
+/* 加载状态 */
+.loading-state {
+    padding: 40px 20px;
+    text-align: center;
+    background: white;
+    border-radius: 8px;
+    border: 1px solid #ebeef5;
+}
+
+/* 错误状态 */
+.error-state {
+    padding: 40px 20px;
+    text-align: center;
+    background: white;
+    border-radius: 8px;
+    border: 1px solid #ebeef5;
+}
+
+/* 空状态 */
+.empty-state {
+    background: white;
+    border-radius: 8px;
+    padding: 40px 20px;
+    text-align: center;
+    margin: 20px 0;
+    border: 1px solid #ebeef5;
+}
+
+/* 分页容器 */
+.pagination-container {
+    padding: 15px;
+    text-align: center;
+    background: #fafafa;
+    border-top: 1px solid #ebeef5;
+    border-radius: 0 0 8px 8px;
+}
+
+/* 搜索记录区域样式 */
+.search-history {
+    margin: 15px 0;
+    padding: 15px 20px;
+    background: white;
+    border-radius: 8px;
+    border: 1px solid #ebeef5;
+    box-shadow: none;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.history-header h3 {
+    margin: 0;
+    font-size: 16px;
+    color: #303133;
+    font-weight: 500;
+}
+
+.history-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.history-tags .el-tag {
+    cursor: pointer;
+    transition: all 0.3s;
+    user-select: none;
+}
+
+.history-tags .el-tag:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* 浏览记录区域 */
+.browse-history {
+    margin: 15px 0;
+    padding: 15px 20px;
+    background: white;
+    border-radius: 8px;
+    border: 1px solid #ebeef5;
+    box-shadow: none;
+    animation: fadeIn 0.5s ease-out;
+}
+
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.history-header h3 {
+    margin: 0;
+    font-size: 16px;
+    color: #303133;
+    font-weight: 500;
+}
+
+.history-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 15px;
+}
+
+.history-item {
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid #ebeef5;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: #fff;
+}
+
+.history-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    border-color: #409EFF;
+}
+
+.item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.item-title {
+    font-size: 14px;
+    color: #303133;
+    font-weight: 500;
+}
+
+.item-code {
+    color: #909399;
+    font-size: 12px;
+}
+
+.item-time {
+    color: #909399;
+    font-size: 12px;
+}
+
+.empty-history {
+    text-align: center;
+    padding: 40px 0;
+    color: #909399;
+}
+
+.empty-history i {
+    font-size: 48px;
+    margin-bottom: 15px;
+}
+
+.empty-history p {
+    margin: 0;
+    font-size: 14px;
+}
+
+/* 响应式布局 */
+@media screen and (max-width: 768px) {
+    .search-container {
+        padding: 15px;
+    }
+
+    .card-header {
+        padding: 12px 15px;
+    }
+
+    .search-history,
+    .browse-history {
+        padding: 12px 15px;
+    }
+
+    .pagination-container {
+        padding: 12px;
+    }
+
+    .advanced-search {
+        padding: 15px;
+        margin: 12px 0;
+    }
+
+    .main-search {
+        flex-wrap: wrap;
+    }
+
+    .main-search .el-input {
+        width: 100%;
+    }
+
+    .main-search .el-button {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .advanced-search .el-form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .advanced-search .el-form-item {
+        margin-bottom: 0;
+    }
+
+    .result-item {
+        padding: 15px;
+        margin-bottom: 12px;
+    }
+
+    .result-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .result-tags {
+        margin-top: 8px;
+    }
+
+    .result-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .history-header h3 {
+        font-size: 14px;
+    }
+
+    .history-tags {
+        gap: 8px;
+    }
+
+    .history-tags .el-tag {
+        font-size: 12px;
+        height: 24px;
+        line-height: 22px;
+    }
+
+    .history-list {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .history-item {
+        padding: 12px;
+    }
+
+    .item-title {
+        font-size: 13px;
+    }
+
+    .item-code,
+    .item-time {
+        font-size: 11px;
+    }
+}
+
+/* 超小屏幕适配 */
+@media screen and (max-width: 375px) {
+    .search-history {
+        margin-top: 12px;
+        padding: 10px;
+    }
+
+    .history-tags {
+        gap: 6px;
+    }
+}
+
+/* 标题动画 */
+.page-title {
+    animation: slideInDown 0.5s ease-out;
+}
+
+/* 搜索容器动画 */
+.search-container {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+/* 主搜索框动画 */
+.main-search {
+    animation: slideInRight 0.5s ease-out;
+}
+
+/* 高级搜索区域动画 */
+.advanced-search {
+    animation: fadeIn 0.5s ease-out;
+}
+
+/* 搜索结果区域动画 */
+.search-results {
+    animation: fadeInUp 0.7s ease-out;
+}
+
+/* 结果项动画 */
+.result-item {
+    animation: fadeIn 0.5s ease-out;
+    animation-fill-mode: both;
+}
+
+/* 为结果项添加渐进式动画 */
+.result-item:nth-child(2) {
+    animation-delay: 0.1s;
+}
+
+.result-item:nth-child(3) {
+    animation-delay: 0.2s;
+}
+
+.result-item:nth-child(4) {
+    animation-delay: 0.3s;
+}
+
+/* 添加动画关键帧 */
+@keyframes slideInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 添加过渡动画 */
+.advanced-search-enter-active,
+.advanced-search-leave-active,
+.search-history-enter-active,
+.search-history-leave-active {
+    transition: opacity 0.3s, transform 0.3s;
+}
+
+.advanced-search-enter,
+.advanced-search-leave-to,
+.search-history-enter,
+.search-history-leave-to {
+    opacity: 0;
+    transform: translateY(-10px);
+}
+
+/* 股票数据卡片样式 */
+.stock-data-card {
+    margin-top: 20px;
+    background: white;
+    border-radius: 8px;
+    border: 1px solid #ebeef5;
+}
+
+/* 卡片头部样式 */
+.card-header {
+    padding: 15px 20px;
+    border-bottom: 1px solid #ebeef5;
+    background: #fafafa;
+    border-radius: 8px 8px 0 0;
+}
+
+.card-header span {
+    font-size: 16px;
+    font-weight: 500;
+    color: #303133;
+}
+
+/* 涨跌颜色 */
+.up-text {
+    color: #f56c6c;
+    font-weight: 500;
+}
+
+.down-text {
+    color: #67c23a;
+    font-weight: 500;
+}
+
+/* 表格样式优化 */
+.el-table {
+    margin: 0;
+}
+
+.el-table th {
+    background-color: #f5f7fa;
+    color: #606266;
+    font-weight: 500;
+    padding: 12px 0;
+}
+
+.el-table td {
+    padding: 12px 0;
+}
+
+/* 链接样式 */
+.el-link {
+    font-weight: normal;
+}
+
+.el-link:hover {
+    text-decoration: underline;
+}
+
+/* 响应式调整 */
+@media screen and (max-width: 768px) {
+    .stock-data-card {
+        margin-top: 15px;
+    }
+
+    .el-table {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .el-table__body-wrapper {
+        overflow-x: auto;
+    }
+
+    .el-table {
+        font-size: 13px;
+    }
+
+    .card-header span {
+        font-size: 14px;
+    }
+}
+
+/* 表格数字列样式 */
+.el-table .number-column {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* 表格列宽度调整 */
+.el-table .el-table__header th {
+    background-color: #f5f7fa;
+    color: #606266;
+    font-weight: 500;
+}
+
+/* 价格值样式 */
+.price-value {
+    font-family: DINPro, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 0 4px;
+    display: inline-block;
+    line-height: 1.4;
+}
+
+/* 价格颜色区分 */
+.price-value.up {
+    color: #f56c6c;
+    /* 上涨红色 */
+}
+
+.price-value.down {
+    color: #67c23a;
+    /* 下跌绿色 */
+}
+
+.price-value.flat {
+    color: #606266;
+    /* 持平灰色 */
+}
+
+/* 响应式调整 */
+@media screen and (max-width: 768px) {
+    .price-value {
+        font-size: 13px;
+    }
+}
+
+/* 浏览记录项样式优化 */
+.history-item {
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid #ebeef5;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: #fff;
+}
+
+.history-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    border-color: #409EFF;
+}
+
+.item-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 8px 0;
+}
+
+.item-price {
+    font-family: DINPro, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    color: #303133;
+}
+
+.item-change {
+    font-family: DINPro, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.item-amplitude {
+    color: #909399;
+    font-size: 13px;
+}
+
+.item-time {
+    color: #909399;
+    font-size: 12px;
+    margin-top: 8px;
+}

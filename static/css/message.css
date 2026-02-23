@@ -1,0 +1,809 @@
+/* 消息页面样式 */
+.search-card {
+    margin-bottom: 20px;
+    width: 100%;
+    box-sizing: border-box;
+    animation: slideInRight 0.5s ease-out;
+    border-radius: 8px;
+}
+
+.search-card .el-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 !important;
+}
+
+.search-card .el-col-16 {
+    flex: 1;
+}
+
+.search-card .el-input {
+    width: 100%;
+    margin-right: 10px;
+}
+
+.search-card .el-col-8 {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.search-card .el-button {
+    padding: 12px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 8px;
+}
+
+.search-card .el-button i {
+    margin-right: 4px;
+}
+
+.message-content {
+    margin-top: 20px;
+}
+
+/* 政策卡片样式 */
+.policy-card,
+.stock-info-card {
+    margin-bottom: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+}
+
+.policy-item {
+    padding: 16px;
+    border-bottom: 1px solid #ebeef5;
+    transition: all 0.3s;
+    background: #fff;
+    border-radius: 4px;
+    margin-bottom: 12px;
+}
+
+/* 偶数项背景色 - 更柔和的色调 */
+.policy-item:nth-child(even) {
+    background: #f8fafc;
+    /* 更柔和的浅蓝灰色 */
+}
+
+/* 奇数项背景色 */
+.policy-item:nth-child(odd) {
+    background: #fff;
+}
+
+.policy-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    background: #f0f7ff !important;
+    /* 更柔和的浅蓝色hover效果 */
+}
+
+.policy-item h3 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    color: #303133;
+    font-weight: 500;
+}
+
+.policy-time {
+    color: #909399;
+    font-size: 13px;
+    margin: 8px 0;
+}
+
+.policy-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 8px 0;
+}
+
+.policy-link {
+    color: #409EFF;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.policy-link:hover {
+    color: #66b1ff;
+    text-decoration: underline;
+}
+
+.policy-source {
+    color: #909399;
+    font-size: 13px;
+}
+
+.policy-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+}
+
+.read-count {
+    color: #909399;
+    font-size: 13px;
+}
+
+/* 卡片标题统一样式 */
+.card-title {
+    font-size: 16px;
+    font-weight: 600;
+    /* 加粗字体 */
+    color: #303133;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: 0.5px;
+    /* 增加字间距 */
+}
+
+/* 标题前的装饰条 */
+.card-title::before {
+    content: '';
+    width: 4px;
+    height: 18px;
+    /* 稍微加高 */
+    background: #409EFF;
+    border-radius: 2px;
+}
+
+/* 卡片头部样式优化 */
+.el-card__header {
+    padding: 15px 20px;
+    border-bottom: 1px solid #ebeef5;
+    background: #fafafa;
+    /* 添加浅色背景 */
+}
+
+/* 政策卡片标题 */
+.policy-card .card-title {
+    color: #2c3e50;
+    /* 更深的颜色 */
+}
+
+/* 股票信息卡片标题 */
+.stock-info-card .card-title {
+    color: #2c3e50;
+    /* 更深的颜色 */
+}
+
+/* Element UI 样式覆盖 */
+.el-card {
+    border-radius: 8px;
+    box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.05) !important;
+}
+
+.el-button--primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.el-table {
+    margin: 10px 0;
+}
+
+/* 响应式布局 */
+@media (max-width: 1200px) {
+    .el-col-24 {
+        width: 100%;
+    }
+}
+
+/* 错误状态样式 */
+.error-state {
+    padding: 40px 20px;
+    text-align: center;
+    background: #fff;
+    border-radius: 8px;
+}
+
+.error-state .el-result__title {
+    color: #f56c6c;
+}
+
+/* 加载状态样式 */
+.loading-state {
+    padding: 40px 20px;
+    text-align: center;
+    background: #fff;
+    border-radius: 8px;
+}
+
+/* 空状态样式 */
+.empty-state {
+    padding: 40px 20px;
+    text-align: center;
+    background: #fff;
+    border-radius: 8px;
+}
+
+/* 搜索区域响应式布局 */
+@media screen and (max-width: 768px) {
+    .el-row {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .el-col {
+        width: 100% !important;
+        flex: none;
+    }
+
+    /* 搜索按钮组样式 */
+    .search-card .el-col:last-child {
+        display: flex;
+        gap: 10px;
+    }
+
+    .el-button {
+        flex: 1;
+        min-width: 0;
+        padding: 10px;
+        height: 40px;
+        font-size: 14px;
+    }
+
+    /* 搜索输入框样式 */
+    .el-input {
+        width: 100%;
+    }
+
+    .el-input__inner {
+        height: 40px;
+        line-height: 40px;
+    }
+
+    /* 消息内容布局 */
+    .message-content .el-row {
+        margin: 0 !important;
+    }
+
+    .message-content .el-col {
+        width: 100% !important;
+        flex: none !important;
+        padding: 0 !important;
+        margin-bottom: 15px;
+    }
+
+    /* 强制卡片上下排列 */
+    .message-content .el-row {
+        display: block !important;
+        margin: 0 !important;
+    }
+
+    /* 卡片样式 */
+    .policy-card,
+    .stock-info-card {
+        margin-bottom: 15px;
+    }
+
+    /* 卡片内容间距 */
+    .el-card__body {
+        padding: 15px !important;
+    }
+
+    /* 标题样式 */
+    .policy-item h3 {
+        font-size: 14px;
+    }
+
+    /* 内容样式 */
+    .policy-content {
+        font-size: 12px;
+        line-height: 1.6;
+        margin: 8px 0;
+    }
+
+    /* 底部信息样式 */
+    .policy-footer {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    /* 标签样式 */
+    .el-tag {
+        font-size: 12px;
+        padding: 0 8px;
+        height: 24px;
+        line-height: 22px;
+    }
+
+    /* 消息内容布局 */
+    .message-content {
+        margin-top: 15px;
+    }
+
+    /* 调整列布局 */
+    .message-content .el-col-18,
+    .message-content .el-col-6 {
+        width: 100% !important;
+    }
+
+    /* 热度排行卡片样式 */
+    .hot-rank-card {
+        position: static;
+        margin: 15px 0 0 0;
+        width: 100%;
+    }
+
+    /* 热度排行内容样式 */
+    .hot-rank-item {
+        padding: 12px 15px;
+    }
+
+    /* 排行标题样式 */
+    .hot-rank-card .card-title {
+        font-size: 16px;
+        font-weight: 500;
+    }
+
+    /* 排行内容区域 */
+    .hot-rank-card .el-card__body {
+        padding: 0 !important;
+    }
+
+    /* 排行列表项样式 */
+    .hot-rank-item {
+        padding: 12px 15px;
+        border-bottom: 1px solid #ebeef5;
+    }
+
+    .hot-rank-item:last-child {
+        border-bottom: none;
+    }
+
+    /* 搜索卡片按钮组样式 */
+    .search-card .el-col-8 {
+        flex-wrap: wrap;
+    }
+
+    .search-card .el-button {
+        flex: 1;
+        min-width: 0;
+        white-space: nowrap;
+    }
+}
+
+/* 针对更小屏幕的优化 */
+@media screen and (max-width: 375px) {
+    .el-button {
+        font-size: 13px;
+        padding: 8px;
+    }
+
+    .policy-item h3 {
+        font-size: 15px;
+    }
+
+    .policy-content {
+        font-size: 13px;
+    }
+
+    .read-count {
+        font-size: 11px;
+    }
+
+    .hot-rank-card {
+        margin-top: 12px;
+    }
+
+    .hot-rank-item {
+        padding: 10px 12px;
+    }
+
+    .rank-title {
+        font-size: 13px;
+    }
+
+    .rank-info {
+        font-size: 11px;
+    }
+}
+
+/* 移动端适配 */
+@media screen and (max-width: 768px) {
+    .search-card {
+        padding: 15px;
+    }
+
+    .search-card .el-row {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .search-card .el-col-16,
+    .search-card .el-col-8 {
+        width: 100% !important;
+        padding: 0 !important;
+    }
+
+    .search-card .el-col-8 {
+        display: flex;
+        gap: 10px;
+    }
+
+    .search-card .el-button {
+        padding: 12px;
+        height: auto;
+        font-size: 14px;
+    }
+}
+
+/* 超小屏幕适配 */
+@media screen and (max-width: 375px) {
+    .search-card {
+        padding: 10px;
+    }
+
+    .search-card .el-button {
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+}
+
+/* 添加标题动画样式 */
+.page-title {
+    animation: slideInDown 0.5s ease-out;
+}
+
+/* 搜索卡片动画 */
+.search-card {
+    animation: slideInRight 0.5s ease-out;
+}
+
+/* 政策卡片动画 */
+.policy-card {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+/* 股票信息卡片动画 */
+.stock-info-card {
+    animation: fadeInUp 0.7s ease-out;
+}
+
+/* 添加动画关键帧 */
+@keyframes slideInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 为列表项添加渐进式动画 */
+.policy-item {
+    animation: fadeIn 0.3s ease-out;
+}
+
+.policy-item:nth-child(2) {
+    animation-delay: 0.1s;
+}
+
+.policy-item:nth-child(3) {
+    animation-delay: 0.2s;
+}
+
+.policy-item:nth-child(4) {
+    animation-delay: 0.3s;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 响应式布局 */
+@media screen and (max-width: 768px) {
+
+    /* 消息内容布局 */
+    .message-content {
+        margin-top: 15px;
+    }
+
+    /* 强制卡片上下排列 */
+    .message-content .el-row {
+        display: flex !important;
+        flex-direction: column !important;
+        margin: 0 !important;
+    }
+
+    .message-content .el-col {
+        width: 100% !important;
+        flex: none !important;
+        padding: 0 !important;
+        margin-bottom: 15px;
+    }
+
+    /* 卡片样式 */
+    .policy-card,
+    .stock-info-card {
+        margin-bottom: 15px;
+    }
+
+    /* 卡片内容间距 */
+    .el-card__body {
+        padding: 15px !important;
+    }
+}
+
+/* 超小屏幕适配 */
+@media screen and (max-width: 375px) {
+    .policy-item h3 {
+        font-size: 15px;
+    }
+
+    .policy-content {
+        font-size: 13px;
+    }
+}
+
+/* 添加分页器样式 */
+.pagination {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.policy-card .pagination,
+.stock-info-card .pagination {
+    padding: 15px 0;
+    border-top: 1px solid #ebeef5;
+}
+
+/* 确保表格和分页器之间有适当的间距 */
+.el-table {
+    margin-bottom: 15px;
+}
+
+/* 优化空状态显示 */
+.empty-state {
+    padding: 30px 0;
+    text-align: center;
+}
+
+/* 优化加载状态显示 */
+.loading-state {
+    padding: 20px;
+}
+
+/* 添加股票链接样式 */
+.stock-link {
+    color: #409EFF;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.stock-link:hover {
+    color: #66b1ff;
+    text-decoration: underline;
+}
+
+/* 股票信息表格样式 - 优化条纹效果 */
+.stock-info-card .el-table {
+    width: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+/* 表格行基础背景色 */
+.stock-info-card .el-table__body tr {
+    background-color: #fff;
+}
+
+/* 表格条纹效果 - 偶数行 */
+.stock-info-card .el-table__body tr:nth-child(even) {
+    background-color: #f8fafc;
+}
+
+/* 表格条纹效果 - 奇数行 */
+.stock-info-card .el-table__body tr:nth-child(odd) {
+    background-color: #fff;
+}
+
+/* 表头样式 */
+.stock-info-card .el-table th {
+    background-color: #f0f2f5 !important;
+    color: #606266;
+    font-weight: 500;
+    padding: 12px 0;
+}
+
+/* 鼠标悬停效果 */
+.stock-info-card .el-table__body tr:hover>td {
+    background-color: #f0f7ff !important;
+}
+
+/* 单元格样式 */
+.stock-info-card .el-table td {
+    padding: 12px 0;
+    transition: background-color 0.3s;
+}
+
+/* 链接样式 */
+.stock-info-card .stock-link {
+    color: #409EFF;
+    text-decoration: none;
+}
+
+.stock-info-card .stock-link:hover {
+    color: #66b1ff;
+    text-decoration: underline;
+}
+
+/* 响应式调整 */
+@media screen and (max-width: 768px) {
+
+    .stock-info-card .el-table .el-table__row td:first-child .cell,
+    .stock-info-card .el-table .stock-link {
+        max-width: 200px;
+    }
+}
+
+@media screen and (max-width: 480px) {
+
+    .stock-info-card .el-table .el-table__row td:first-child .cell,
+    .stock-info-card .el-table .stock-link {
+        max-width: 150px;
+    }
+}
+
+/* 分页容器样式 */
+.pagination-container {
+    padding: 15px;
+    text-align: center;
+    background: #fafafa;
+    border-top: 1px solid #ebeef5;
+    border-radius: 0 0 8px 8px;
+}
+
+/* 分页组件样式 */
+.el-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    white-space: nowrap;
+    padding: 2px 5px;
+    color: #303133;
+    font-weight: bold;
+}
+
+/* 分页数字按钮样式 */
+.el-pagination .el-pager {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+}
+
+.el-pagination .el-pager li {
+    padding: 0 4px;
+    background: #fff;
+    min-width: 30px;
+    height: 28px;
+    line-height: 28px;
+    border-radius: 2px;
+    border: 1px solid #dcdfe6;
+    margin: 0 3px;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* 激活页码样式 */
+.el-pagination .el-pager li.active {
+    background-color: #409EFF;
+    color: #fff;
+    border-color: #409EFF;
+}
+
+/* 上一页下一页按钮样式 */
+.el-pagination .btn-prev,
+.el-pagination .btn-next {
+    padding: 0 6px;
+    min-width: 35px;
+    height: 28px;
+    line-height: 28px;
+    background: #fff;
+    border-radius: 2px;
+    border: 1px solid #dcdfe6;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 3px;
+}
+
+/* 按钮悬停效果 */
+.el-pagination .el-pager li:hover:not(.active),
+.el-pagination .btn-prev:hover:not(:disabled),
+.el-pagination .btn-next:hover:not(:disabled) {
+    color: #409EFF;
+    border-color: #409EFF;
+}
+
+/* 禁用按钮样式 */
+.el-pagination .btn-prev.disabled,
+.el-pagination .btn-next.disabled {
+    color: #C0C4CC;
+    cursor: not-allowed;
+    border-color: #E4E7ED;
+}
+
+/* 确保分页组件在卡片内居中 */
+.policy-card,
+.stock-info-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.policy-card .pagination-container,
+.stock-info-card .pagination-container {
+    margin-top: auto;
+    padding-top: 15px;
+}
+
+/* 标签样式 */
+.el-tag {
+    margin-right: 8px;
+    border-radius: 4px;
+}
+
+.priority-item {
+    border-left: 3px solid #E6A23C;
+    background-color: #FDF6EC;
+}
+
+.priority-tag {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+}
+
+.priority-text {
+    color: #E6A23C;
+    font-weight: bold;
+}

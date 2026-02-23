@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+	<title>项目系统</title>
+	<!-- 引入Element UI样式 -->
+	<link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+	<link rel="stylesheet" href="/static/css/main.css">
+	<link rel="stylesheet" href="/static/css/message.css">
+	<link rel="stylesheet" href="/static/css/stock.css">
+	<link rel="stylesheet" href="/static/css/settings.css">
+	<link rel="stylesheet" href="/static/css/tabpages.css">
+	<!-- 添加搜索页面样式 -->
+	<link rel="stylesheet" href="/static/css/search.css">
+	<!-- 添加 Font Awesome 图标库 -->
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+	<!-- 这些依赖需要在body之前加载 -->
+	<script src="https://cdn.jsdelivr.net/npm/vue@2.6.14"></script>
+	<script src="https://unpkg.com/element-ui/lib/index.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+</head>
+
+<body>
+	<!-- 移动端顶部导航栏 -->
+	<div class="mobile-header">
+		<div class="mobile-menu-btn" onclick="toggleMobileMenu()">
+			<i class="fas fa-bars"></i>
+		</div>
+		<span class="logo-text">系统</span>
+	</div>
+
+	<!-- 添加遮罩层 -->
+	<div class="mobile-overlay" onclick="toggleMobileMenu()"></div>
+
+	<!-- 侧边导航栏 -->
+	<nav class="sidebar" id="sidebar">
+		<div class="sidebar-header">
+			<div class="logo-container">
+				<i class="fas fa-chart-line"></i>
+				<span class="logo-text">系统</span>
+			</div>
+			<div class="toggle-btn" onclick="toggleSidebar()">
+				<i class="fas fa-bars"></i>
+			</div>
+		</div>
+
+		<ul class="nav-links">
+			<li class="active" data-page="message">
+				<div class="nav-link-content" data-tooltip="消息中心">
+					<i class="fas fa-newspaper"></i>
+					<span class="link-text">消息中心</span>
+					<div class="hover-effect"></div>
+				</div>
+			</li>
+			<li data-page="stock">
+				<div class="nav-link-content" data-tooltip="涨停分析">
+					<i class="fas fa-chart-bar"></i>
+					<span class="link-text">涨停分析</span>
+					<div class="hover-effect"></div>
+				</div>
+			</li>
+			<li data-page="search">
+				<div class="nav-link-content" data-tooltip="智能搜索">
+					<i class="fas fa-search"></i>
+					<span class="link-text">智能搜索</span>
+					<div class="hover-effect"></div>
+				</div>
+			</li>
+			<li data-page="settings">
+				<div class="nav-link-content" data-tooltip="系统设置">
+					<i class="fas fa-cog"></i>
+					<span class="link-text">股票设置</span>
+					<div class="hover-effect"></div>
+				</div>
+			</li>
+		</ul>
+
+
+	</nav>
+
+	<!-- 主要内容区域 -->
+	<main class="main-content">
+		<!-- 消息页面 -->
+		<section id="message" class="page active">
+			<div id="messageApp">
+				<!-- 添加标题 -->
+				<h2 class="page-title">
+					<i class="fas fa-newspaper" style="animation: none;"></i>
+					消息中心
+				</h2>
+				<!-- 搜索区域 -->
+				<el-card class="search-card">
+					<el-row :gutter="20">
+						<el-col :span="16">
+							<el-input v-model="searchQuery" placeholder="搜索消息..." prefix-icon="el-icon-search">
+							</el-input>
+						</el-col>
+						<el-col :span="8">
+							<el-button @click="resetSearch" type="info" icon="el-icon-refresh-left">
+								重置
+							</el-button>
+							<el-button type="primary" @click="handleSearch" :loading="loading">
+								<i class="el-icon-search"></i> 搜索
+							</el-button>
+							<el-button type="success" @click="refreshMessages" :loading="loading">
+								<i class="el-icon-refresh"></i> 获取最新消息
+								<el-tooltip class="item" effect="dark" content="正在执行获取数据任务,请稍候..." placement="top" v-if="loading">
+									<i class="el-icon-loading"></i>
+								</el-tooltip>
+							</el-button>
+						</el-col>
+					</el-row>
+				</el-card>
+
+				<!-- 主要内容区域 -->
+				<el-row :gutter="20" class="message-content">
+					<!-- 左侧消息区域 -->
+					<el-col :xs="{span: 24}" :sm="{span: 24}" :md="{span: 24}" :lg="{span: 24}" :xl="{span: 24}">
+						<!-- 最新政策 -->
+						<el-card class="policy-card">
+							<div slot="header">
+								<span class="card-title">最新政策</span>
+							</div>
+
+							<!-- 加载状态 -->
+							<div v-if="loading" class="loading-state">
+								<el-skeleton :rows="3" animated />
+							</div>
+
+							<!-- 错误提示 -->
+							<div v-else-if="error" class="error-state">
+								<el-result icon="error" :title="error" :sub-title="'请稍后重试'">
+									<template slot="extra">
+										<el-button type="primary" @click="refreshMessages">重试</el-button>
+									</template>
+								</el-result>
+							</div>
+
+							<!-- 数据列表 -->
+							<div v-else>
+								<div v-if="currentPolicyData.length === 0" class="empty-state">
+									<el-empty description="暂无数据"></el-empty>
+								</div>
+								<template v-else>
+									<div v-for="(item, index) in currentPolicyData" :key="index" class="policy-item" :class="{'priority-item': item.isPriority}">
+										<el-tag v-if="item.isPriority"
+												size="mini"
+												type="warning"
+												class="priority-tag">
+											关注股票
+										</el-tag>
+										<h3>{{item.title}}</h3>
+										<p class="policy-time">{{item.date}}</p>
+										<p class="policy-content">
+											<a :href="item.source_url" target="_blank" class="policy-link">查看详情</a>
+											<span class="policy-source">来源: {{item.website}}</span>
+										</p>
+										<div class="policy-footer">
+											<el-tag size="small">{{item.source_url}}</el-tag>
+											<span class="read-count">类型: {{item.module}}</span>
+										</div>
+									</div>
+									<!-- 分页器 -->
+									<div class="pagination-container" v-if="showPolicyPagination">
+										<el-pagination @current-change="handlePolicyPageChange"
+											:current-page.sync="policyCurrentPage" :page-size="pageSize"
+											:total="filteredPolicyList.length" layout="prev, pager, next">
+										</el-pagination>
+									</div>
+								</template>
+							</div>
+						</el-card>
+
+						<!-- 股票信息 -->
+						<el-card class="stock-info-card">
+							<div slot="header">
+								<span class="card-title">股票信息</span>
+							</div>
+							<el-table :data="currentStockNews" style="width: 100%">
+								<el-table-column prop="title" label="标题" min-width="35%" show-overflow-tooltip>
+									<template slot-scope="scope">
+										<div :class="{'priority-text': scope.row.isPriority}">
+											{{ scope.row.title }}
+											<el-tag v-if="scope.row.isPriority"
+													size="mini"
+													type="warning">
+												关注股票
+											</el-tag>
+										</div>
+									</template>
+								</el-table-column>
+								<el-table-column prop="link" label="链接" min-width="35%" show-overflow-tooltip>
+									<template slot-scope="scope">
+										<a :href="scope.row.link" target="_blank"
+											class="stock-link">{{scope.row.link}}</a>
+									</template>
+								</el-table-column>
+								<el-table-column prop="time" label="发布时间" min-width="15%">
+								</el-table-column>
+								<el-table-column prop="category" label="类别" min-width="15%">
+								</el-table-column>
+							</el-table>
+
+							<!-- 股票信息分页器 -->
+							<div class="pagination-container" v-if="showStockPagination">
+								<el-pagination @current-change="handleStockPageChange"
+									:current-page.sync="stockCurrentPage" :page-size="pageSize"
+									:total="filteredStockNews.length" layout="prev, pager, next">
+								</el-pagination>
+							</div>
+						</el-card>
+					</el-col>
+				</el-row>
+			</div>
+		</section>
+
+
+
+		<!-- 涨停页面 -->
+		<section id="stock" class="page">
+			<div class="stock-container">
+				<h2 class="page-title">
+					<i class="fas fa-chart-bar" style="animation: none;"></i>
+					信息分析
+				</h2>
+				<div class="stock-search">
+					<div class="search-group">
+						<input type="text" id="stockCode" placeholder="输入股票代码">
+						<input type="text" id="stockName" placeholder="输入股票名称">
+						<button class="search-btn" onclick="stockTable.handleSearch()">
+							<i class="el-icon-search"></i>
+							查询
+						</button>
+					</div>
+				</div>
+
+				<!-- 股票信息表格 -->
+				<div class="stock-table-container">
+					<table class="stock-table">
+						<thead>
+							<tr>
+								<th>股票代码</th>
+								<th>股票名称</th>
+								<th>涨停原因</th>
+								<th>技术优势</th>
+								<th>近四年营收(亿)</th>
+								<th>近四年利润(亿)</th>
+								<th>产品优势</th>
+								<th>行业地位</th>
+							</tr>
+						</thead>
+						<tbody id="stockTableBody">
+							<tr>
+								<td colspan="8" class="empty-state">
+									<div class="empty-icon">
+										<i class="fas fa-database"></i>
+									</div>
+									<div class="empty-text">
+										正在加载股票数据，请稍候...
+									</div>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+					<!-- 分页组件 -->
+					<div class="pagination"></div>
+				</div>
+<!-- 选项表格 -->
+<div class="tab-container">
+	<div class="tabs">
+	  <button class="tab-button active" data-tab="tab1">涨停股池</button>
+	  <button class="tab-button" data-tab="tab2">个股资金流</button>
+	  <button class="tab-button" data-tab="tab3">板块资金流</button>
+	  <button class="tab-button" data-tab="tab4">主力排名</button>
+	  <button class="tab-button" data-tab="tab5">新股日历</button>
+	  <button class="tab-button" data-tab="tab6">新股上会</button>
+	  <button class="refresh-btn" onclick="refreshCurrentTab()">
+		<i class="el-icon-refresh"></i>
+		刷新
+	  </button>
+	</div>
+	<!-- 内容部分 -->
+    <div class="tab-content" id="tab-content">
+		<!-- 表格内容1 -->
+		<div id="tab1" class="tab-pane active">
+			<el-table :data="paginatedStockList" style="width: 100%" v-loading="loading" :cell-style="cellStyle">
+				<el-table-column prop="serialNumber" label="序号"></el-table-column>
+				<el-table-column prop="stockCode" label="代码"></el-table-column>
+				<el-table-column prop="stockName" label="名称"></el-table-column>
+				<el-table-column prop="priceChangeRate" label="涨跌幅"></el-table-column>
+				<el-table-column prop="latestPrice" label="最新价"></el-table-column>
+				<el-table-column prop="tradeVolume" label="成交额"></el-table-column>
+				<el-table-column prop="circulatingMarket" label="流通市场"></el-table-column>
+				<el-table-column prop="totalMarketValue" label="总市值"></el-table-column>
+				<el-table-column prop="turnoverRate" label="换手率"></el-table-column>
+				<el-table-column prop="sealBoardFunds" label="封板资金"></el-table-column>
+				<el-table-column prop="firstSealTime" label="首次封板时间"></el-table-column>
+				<el-table-column prop="lastSealTime" label="最后封板时间"></el-table-column>
+				<el-table-column prop="breakBoardCount" label="炸板次数"></el-table-column>
+				<el-table-column prop="limitUpStatistics" label="涨停统计"></el-table-column>
+				<el-table-column prop="consecutiveBoardCount" label="连板数"></el-table-column>
+				<el-table-column prop="industrySector" label="所属行业"></el-table-column>
+			</el-table>
+			  <el-pagination
+				@current-change="handlePageChange"
+				:current-page="currentPage"
+				:page-size="pageSize"
+				layout="prev, pager, next"
+				:total="stockData.length">
+			  </el-pagination>
+			</div>
+
+		<!-- 表格内容2 -->
+		<div id="tab2" class="tab-pane">
+			<el-table :data="paginatedStockList" style="width: 100%" v-loading="loading":cell-style="cellStyle">
+				<el-table-column prop="code" label="代码" ></el-table-column>
+				<el-table-column prop="name" label="名称" ></el-table-column>
+				<el-table-column prop="related" label="相关"  width="120">
+					<template #default="scope">
+						<div class="related-links">
+						  <a :href="scope.row.detail_link" target="_blank">详情</a>
+						  <a :href="scope.row.data_link" target="_blank">数据</a>
+						  <a :href="scope.row.stock_lorum_link" target="_blank">股吧</a>
+						</div>
+					  </template>
+				</el-table-column>
+				<el-table-column prop="latest_price" label="最新价" :formatter="formatToTwoDecimals" ></el-table-column>
+				<el-table-column prop="today_change" label="今日涨跌幅" :formatter="formatToPercentage"></el-table-column>
+				<el-table-column label="今日主力净流入">
+				  <el-table-column prop="today_net_inflow" label="净额" :formatter="formatToBillions"></el-table-column>
+				  <el-table-column prop="today_net_inflow_amount" label="净占比" :formatter="formatToPercentage"></el-table-column>
+				</el-table-column>
+				<el-table-column label="今日超大单净流入">
+				  <el-table-column prop="today_super_large_net_inflow" label="净额" :formatter="formatToBillions"></el-table-column>
+				  <el-table-column prop="today_super_large_net_inflow_ratio" label="净占比" :formatter="formatToPercentage"></el-table-column>
+				</el-table-column>
+				<el-table-column label="今日大单净流入">
+				  <el-table-column prop="today_large_net_inflow" label="净额" width="100" :formatter="formatToBillions"></el-table-column>
+				  <el-table-column prop="today_large_net_inflow_ratio" label="净占比" :formatter="formatToPercentage"></el-table-column>
+				</el-table-column>
+				<el-table-column label="今日中单净流入">
+				  <el-table-column prop="today_medium_net_inflow" label="净额" :formatter="formatToBillions"></el-table-column>
+				  <el-table-column prop="today_medium_net_inflow_ratio" label="净占比" :formatter="formatToPercentage"></el-table-column>
+				</el-table-column>
+				<el-table-column label="今日小单净流入">
+				  <el-table-column prop="today_small_net_inflow" label="净额" width="100" :formatter="formatToBillions"></el-table-column>
+				  <el-table-column prop="today_small_net_inflow_ratio" label="净占比" :formatter="formatToPercentage"></el-table-column>
+				</el-table-column>
+			  </el-table>
+			  <el-pagination
+				@current-change="handlePageChange"
+				:current-page="currentPage"
+				:page-size="pageSize"
+				layout="prev, pager, next"
+				:total="stockData.length">
+			  </el-pagination>
+		</div>
+		<!-- 表格内容3 -->
+		<div id="tab3" class="tab-pane">
+			<!-- 内层 Vue 标签导航 -->
+			<div id="vue-tab3">
+				<el-tabs v-model="activeName" @tab-click="handleTabClick">
+				  <el-tab-pane label="行业资金流" name="industry"></el-tab-pane>
+				  <el-tab-pane label="概念资金流" name="concept"></el-tab-pane>
+				  <el-tab-pane label="地域资金流" name="region"></el-tab-pane>
+				</el-tabs>
+				<div id="tab-contents">
+				  <!-- 行业 -->
+				  <div id="tab-industry" class="custom-tab-pane" v-if="isActiveTab('industry')">
+					<el-table :data="paginatedIndustryData" style="width: 100%" v-loading="loading" :cell-style="formatCellStyle">
+						<el-table-column prop="serialNumber" label="序号" width="50"></el-table-column>
+						<el-table-column prop="name" label="名称"></el-table-column>
+						<el-table-column prop="related" label="相关" width="120">
+							<template #default="scope">
+								<div class="related-links">
+								  <a :href="scope.row.detailLink" target="_blank">大单详情</a>
+								  <a :href="scope.row.stockForumLink" target="_blank">股吧</a>
+								</div>
+							  </template>
+						</el-table-column>
+						<el-table-column prop="todayChange" label="今日涨跌幅" :formatter="formatToPercentage"></el-table-column>
+
+						<el-table-column label="今日主力净流入">
+							<el-table-column prop="todayNetInflow" label="净额" :formatter="formatToBillions"></el-table-column>
+							<el-table-column prop="todayNetInflowRatio" label="净占比" :formatter="formatToPercentage"></el-table-column>
+						  </el-table-column>
+						  <el-table-column label="今日超大单净流入">
+							<el-table-column prop="todaySuperLargeNetInflow" label="净额" :formatter="formatToBillions"></el-table-column>
+							<el-table-column prop="todaySuperLargeNetInflowRatio" label="净占比" :formatter="formatToPercentage"></el-table-column>
+						  </el-table-column>
+						  <el-table-column label="今日大单净流入">
+							<el-table-column prop="todayLargeNetInflow" label="净额" :formatter="formatToBillions"></el-table-column>
+							<el-table-column prop="todayLargeNetInflowRatio" label="净占比" :formatter="formatToPercentage"></el-table-column>
+						  </el-table-column>
+						  <el-table-column label="今日中单净流入">
+							<el-table-column prop="todayMediumNetInflow" label="净额" :formatter="formatToBillions"></el-table-column>
+							<el-table-column prop="todayMediumNetInflowRatio" label="净占比" :formatter="formatToPercentage"></el-table-column>
+						  </el-table-column>
+						  <el-table-column label="今日小单净流入">
+							<el-table-column prop="todaySmallNetInflow" label="净额" :formatter="formatToBillions"></el-table-column>
+							<el-table-column prop="todaySmallNetInflowRatio" label="净占比" :formatter="formatToPercentage"></el-table-column>
+						  </el-table-column>
+						<el-table-column prop="todayMaxInflowStock" label="今日主力净流入最大股"></el-table-column>
+					</el-table>
+					<el-table
+					  :data="paginatedIndustryData"
+					  style="width: 100%"
+					  v-loading="loading"
+					  :cell-style="formatCellStyle"
+					>
+					  <!-- Columns go here -->
+					</el-table>
+					<!-- 分页器 -->
+					<el-pagination
+					  @current-change="handlePageChange"
+					  :current-page="currentPage"
+					  :page-size="pageSize"
+					  layout="prev, pager, next"
+					  :total="industryData.length"
+					></el-pagination>
+				  </div>
+				  <!-- 概念 -->
+				  <div id="tab-concept" class="custom-tab-pane" v-if="isActiveTab('concept')">
+					<el-table :data="paginatedConceptData" style="width: 100%" v-loading="loading" :cell-style="formatCellStyle">
+						<el-table-column prop="serialNumber" label="序号" width="50"></el-table-column>
+						<el-table-column prop="name" label="名称"></el-table-column>
+						<el-table-column prop="related" label="相关" width="120">
+							<template #default="scope">
+								<div class="related-links">
+								  <a :href="scope.row.detailLink" target="_blank">大单详情</a>
+								  <a :href="scope.row.stockForumLink" target="_blank">股吧</a>
+								</div>
+							  </template>
+						</el-table-column>
+						<el-table-column prop="todayChange" label="今日涨跌幅" :formatter="formatToPercentage"></el-table-column>
+
+						<el-table-column label="今日主力净流入">
+							<el-table-column prop="todayNetInflow" label="净额" :formatter="formatToBillions"></el-table-column>
+							<el-table-column prop="todayNetInflowRatio" label="净占比" :formatter="formatToPercentage"></el-table-column>
+						  </el-table-column>
+						  <el-table-column label="今日超大单净流入">
+							<el-table-column prop="todaySuperLargeNetInflow" label="净额" :formatter="formatToBillions"></el-table-column>
+							<el-table-column prop="todaySuperLargeNetInflowRatio" label="净占比" :formatter="formatToPercentage"></el-table-column>
+						  </el-table-column>
+						  <el-table-column label="今日大单净流入">
+							<el-table-column prop="todayLargeNetInflow" label="净额" :formatter="formatToBillions"></el-table-column>
+							<el-table-column prop="todayLargeNetInflowRatio" label="净占比" :formatter="formatToPercentage"></el-table-column>
+						  </el-table-column>
+						  <el-table-column label="今日中单净流入">
+							<el-table-column prop="todayMediumNetInflow" label="净额" :formatter="formatToBillions"></el-table-column>
+							<el-table-column prop="todayMediumNetInflowRatio" label="净占比" :formatter="formatToPercentage"></el-table-column>
+						  </el-table-column>
+						  <el-table-column label="今日小单净流入">
+							<el-table-column prop="todaySmallNetInflow" label="净额" :formatter="formatToBillions"></el-table-column>
+							<el-table-column prop="todaySmallNetInflowRatio" label="净占比" :formatter="formatToPercentage"></el-table-column>
+						  </el-table-column>
+						<el-table-column prop="todayMaxInflowStock" label="今日主力净流入最大股"></el-table-column>
+					</el-table>
+					<el-table
+					  :data="paginatedConceptData"
+					  style="width: 100%"
+					  v-loading="loading"
+					  :cell-style="formatCellStyle"
+					>
+					  <!-- Columns go here -->
+					</el-table>
+					<!-- 分页器 -->
+					<el-pagination
+					  @current-change="handlePageChange"
+					  :current-page="currentPage"
+					  :page-size="pageSize"
+					  layout="prev, pager, next"
+					  :total="conceptData.length"
+					></el-pagination>
+				  </div>
+				  <!-- 地域 -->
+				  <div id="tab-region" class="custom-tab-pane" v-if="isActiveTab('region')">
+					<el-table :data="paginatedRegionData" style="width: 100%" v-loading="loading" :cell-style="formatCellStyle">
+						<el-table-column prop="serialNumber" label="序号" width="50"></el-table-column>
+						<el-table-column prop="name" label="名称"></el-table-column>
+						<el-table-column prop="related" label="相关" width="120">
+							<template #default="scope">
+								<div class="related-links">
+								  <a :href="scope.row.detailLink" target="_blank">大单详情</a>
+								  <a :href="scope.row.stockForumLink" target="_blank">股吧</a>
+								</div>
+							  </template>
+						</el-table-column>
+						<el-table-column prop="todayChange" label="今日涨跌幅" :formatter="formatToPercentage"></el-table-column>
+
+						<el-table-column label="今日主力净流入">
+							<el-table-column prop="todayNetInflow" label="净额" :formatter="formatToBillions"></el-table-column>
+							<el-table-column prop="todayNetInflowRatio" label="净占比" :formatter="formatToPercentage"></el-table-column>
+						  </el-table-column>
+						  <el-table-column label="今日超大单净流入">
+							<el-table-column prop="todaySuperLargeNetInflow" label="净额" :formatter="formatToBillions"></el-table-column>
+							<el-table-column prop="todaySuperLargeNetInflowRatio" label="净占比" :formatter="formatToPercentage"></el-table-column>
+						  </el-table-column>
+						  <el-table-column label="今日大单净流入">
+							<el-table-column prop="todayLargeNetInflow" label="净额" :formatter="formatToBillions"></el-table-column>
+							<el-table-column prop="todayLargeNetInflowRatio" label="净占比" :formatter="formatToPercentage"></el-table-column>
+						  </el-table-column>
+						  <el-table-column label="今日中单净流入">
+							<el-table-column prop="todayMediumNetInflow" label="净额" :formatter="formatToBillions"></el-table-column>
+							<el-table-column prop="todayMediumNetInflowRatio" label="净占比" :formatter="formatToPercentage"></el-table-column>
+						  </el-table-column>
+						  <el-table-column label="今日小单净流入">
+							<el-table-column prop="todaySmallNetInflow" label="净额" :formatter="formatToBillions"></el-table-column>
+							<el-table-column prop="todaySmallNetInflowRatio" label="净占比" :formatter="formatToPercentage"></el-table-column>
+						  </el-table-column>
+						<el-table-column prop="todayMaxInflowStock" label="今日主力净流入最大股"></el-table-column>
+					</el-table>
+					<el-table
+					  :data="paginatedRegionData"
+					  style="width: 100%"
+					  v-loading="loading"
+					  :cell-style="formatCellStyle"
+					>
+					  <!-- Columns go here -->
+					</el-table>
+					<!-- 分页器 -->
+					<el-pagination
+					  @current-change="handlePageChange"
+					  :current-page="currentPage"
+					  :page-size="pageSize"
+					  layout="prev, pager, next"
+					  :total="regionData.length"
+					></el-pagination>
+				  </div>
+				</div>
+			  </div>
+		  </div>
+		<!-- 表格内容4 -->
+		<div id="tab4" class="tab-pane">
+            <el-table :data="paginatedStockList" style="width: 100%" v-loading="loading" :cell-style="cellStyle">
+                <el-table-column prop="stockCode" label="代码"></el-table-column>
+                <el-table-column prop="stockName" label="名称"></el-table-column>
+                <el-table-column prop="relatedNews" label="相关咨询" width="150">
+					<template #default="scope">
+						<div class="related-links">
+						  <a :href="scope.row.detail_link" target="_blank">详情</a>
+						  <a :href="scope.row.data_link" target="_blank">数据</a>
+						  <a :href="scope.row.stockForumLink" target="_blank">股吧</a>
+						  <a :href="scope.row.researchReportLink" target="_blank">研报</a>
+						</div>
+					  </template>
+				</el-table-column>
+                <el-table-column prop="latestPrice" label="最新价" :formatter="formatToTwoDecimals"></el-table-column>
+                <el-table-column label="今日排行榜">
+                    <el-table-column prop="todayMainForceRatio" label="主力净占比" :formatter="formatToPercentage"></el-table-column>
+                    <el-table-column prop="todayRank" label="今日排名" width="50"></el-table-column>
+                    <el-table-column prop="todayPriceChange" label="今日涨跌" :formatter="formatToPercentage"></el-table-column>
+                </el-table-column>
+                <el-table-column label="5日排行榜">
+                    <el-table-column prop="fiveDayMainForceRatio" label="主力净占比" :formatter="formatToPercentage"></el-table-column>
+                    <el-table-column prop="fiveDayRank" label="5日排名"></el-table-column>
+                    <el-table-column prop="fiveDayPriceChange" label="5日涨跌" :formatter="formatToPercentage"></el-table-column>
+                </el-table-column>
+                <el-table-column label="10日排行榜">
+                    <el-table-column prop="tenDayMainForceRatio" label="主力净占比" :formatter="formatToPercentage"></el-table-column>
+                    <el-table-column prop="tenDayRank" label="10日排名"></el-table-column>
+                    <el-table-column prop="tenDayPriceChange" label="10日涨跌" :formatter="formatToPercentage"></el-table-column>
+                </el-table-column>
+                <el-table-column prop="sector" label="所属板块"></el-table-column>
+            </el-table>
+            <el-pagination
+                @current-change="handlePageChange"
+                :current-page="currentPage"
+                :page-size="pageSize"
+                layout="prev, pager, next"
+                :total="stockData.length">
+            </el-pagination>
+        </div>
+        <!-- 表格内容5 -->
+		<div id="tab5" class="tab-pane">
+			<el-table :data="paginatedStockList" style="width: 100%" v-loading="loading" :cell-style="cellStyle">
+				<el-table-column prop="code" label="证券代码"></el-table-column>
+				<el-table-column prop="stockCode" label="申购代码"></el-table-column>
+				<el-table-column prop="stockName" label="证券简称"></el-table-column>
+
+				 <!-- 网上发行日期 -->
+				 <el-table-column label="上网上发行日期" width="100">
+					<template #default="scope">
+						<span>{{ formatDate(scope.row.priceChangeRate) }}</span>
+					</template>
+				</el-table-column>
+
+				<!-- 上市日期 -->
+				<el-table-column label="上市日期" width="100">
+					<template #default="scope">
+						<span>{{ formatDate(scope.row.latestPrice) }}</span>
+					</template>
+				</el-table-column>
+				<el-table-column prop="tradeVolume" label="发行数量（万股）"></el-table-column>
+				<el-table-column prop="circulatingMarket" label="上网上发行数量（万股）"></el-table-column>
+				<el-table-column prop="totalMarketValue" label="发行价格（元）"></el-table-column>
+				<el-table-column prop="turnoverRate" label="发行市盈率"></el-table-column>
+				<el-table-column prop="sealBoardFunds" label="个人申购上限（万股）"></el-table-column>
+				<el-table-column prop="firstSealTime" label="募集资金总额（亿元）"></el-table-column>
+				<el-table-column prop="lastSealTime" label="网上中签率（%）"></el-table-column>
+
+				<el-table-column label="预测信息">
+					<template #default="scope">
+						<a :href="scope.row.limitUpStatistics" target="_blank">查看详情</a>
+					</template>
+				</el-table-column>
+				<el-table-column label="公告详情">
+					<template #default="scope">
+						<a :href="scope.row.consecutiveBoardCount" target="_blank">查看公告</a>
+					</template>
+				</el-table-column>
+			</el-table>
+
+
+			  <el-pagination
+				@current-change="handlePageChange"
+				:current-page="currentPage"
+				:page-size="pageSize"
+				layout="prev, pager, next"
+				:total="stockData.length">
+			  </el-pagination>
+
+		</div>
+		<!-- 表格内容6 新股上会-->
+		<div id="tab6" class="tab-pane">
+			<el-table :data="paginatedStockList" style="width: 100%" v-loading="loading" :cell-style="cellStyle">
+				<el-table-column prop="serialNumber" label="序号"></el-table-column>
+				<el-table-column prop="name" label="公司名称" width="180"></el-table-column>
+				<el-table-column prop="applicationDate" label="申报日期" width="180"></el-table-column>
+				<el-table-column prop="status" label="当前状态"></el-table-column>
+				<el-table-column prop="reviewDate" label="上会日期"></el-table-column>
+				<el-table-column prop="applicationdates" label="申购日期"></el-table-column>
+				<el-table-column prop="listingDate" label="上市日期"></el-table-column>
+				<el-table-column prop="issueQuantity" label="批发行数量"></el-table-column>
+				<el-table-column prop="sponsor" label="保荐机构"></el-table-column>
+				<el-table-column prop="accountant" label="会计事务所"></el-table-column>
+				<el-table-column prop="lawyer" label="律师事务所"></el-table-column>
+				<el-table-column prop="prospectus" label="招股书申报稿">
+					<template #default="scope">
+						<div class="related-links">
+							<a :href="scope.row.prospectus" target="_blank">查看</a>
+						</div>
+					</template>
+				</el-table-column>
+			</el-table>
+			  <el-pagination
+				@current-change="handlePageChange"
+				:current-page="currentPage"
+				:page-size="pageSize"
+				layout="prev, pager, next"
+				:total="stockData.length">
+			  </el-pagination>
+
+		</div>
+
+	  </div>
+
+  </div>
+
+			</div>
+		</section>
+
+		<!-- 搜索页面 -->
+		<section id="search" class="page">
+			<div id="searchApp" v-cloak>
+				<!-- 搜索区域 -->
+				<div class="search-container">
+					<div class="page-title">
+						<i class="fas fa-search" style="animation: none;"></i>
+						智能搜索
+					</div>
+
+					<!-- 主搜索框 -->
+					<div class="main-search">
+						<el-input v-model="mainQuery" placeholder="输入关键词进行搜索..." prefix-icon="el-icon-search" clearable
+							@keyup.enter.native="handleMainSearch">
+						</el-input>
+						<el-button type="primary" @click="handleMainSearch" :loading="loading">
+							搜索
+						</el-button>
+						<el-button @click="handleReset" icon="el-icon-refresh-left">
+							重置
+						</el-button>
+					</div>
+
+					<!-- 高级搜索切换按钮 -->
+					<div class="advanced-toggle" @click="toggleAdvanced">
+						<span>{{ showAdvanced ? '收起高级搜索' : '展开高级搜索' }}</span>
+						<i :class="['el-icon-arrow-down', {'is-active': showAdvanced}]"></i>
+					</div>
+
+					<!-- 搜索记录区域 -->
+					<div class="search-history" v-if="searchHistory.length > 0 && !showAdvanced">
+						<div class="history-header">
+							<h3>搜索记录</h3>
+							<el-button type="text" @click="clearHistory">
+								<i class="el-icon-delete"></i> 清空记录
+							</el-button>
+						</div>
+						<div class="history-tags">
+							<el-tag v-for="(item, index) in searchHistory" :key="index" closable
+								@click="useHistoryItem(item)" @close="removeHistoryItem(index)" size="small">
+								{{ item }}
+							</el-tag>
+						</div>
+					</div>
+
+					<!-- 二级搜索条件 -->
+					<div class="advanced-search" v-show="showAdvanced">
+						<el-form :inline="true" :model="advancedQuery" class="search-form">
+							<el-form-item label="股票代码">
+								<el-input v-model="advancedQuery.code" placeholder="股票代码"></el-input>
+							</el-form-item>
+							<el-form-item label="股票名称">
+								<el-input v-model="advancedQuery.name" placeholder="股票名称"></el-input>
+							</el-form-item>
+							<el-form-item label="网站类型">
+								<el-select v-model="advancedQuery.industry" placeholder="选择网站">
+									<el-option v-for="item in industries" :key="item.value" :label="item.label"
+										:value="item.value">
+									</el-option>
+								</el-select>
+							</el-form-item>
+						</el-form>
+					</div>
+
+					<!-- 浏览记录区域 -->
+					<div class="browse-history" v-if="!hasSearched">
+						<div class="history-header">
+							<h3>浏览记录</h3>
+							<el-button type="text" @click="clearBrowseHistory">
+								<i class="el-icon-delete"></i> 清空记录
+							</el-button>
+						</div>
+						<div class="history-list" v-if="browseHistory.length > 0">
+							<div v-for="(item, index) in browseHistory" :key="index" class="history-item"
+								@click="viewHistoryDetail(item)">
+								<div class="item-header">
+									<span class="item-title">{{ item.name }}</span>
+									<span class="item-code">{{ item.code }}</span>
+								</div>
+								<div class="item-info">
+									<span class="item-price">{{ item.price }}</span>
+									<span
+										:class="['item-change', item.change_rate.includes('-') ? 'down-text' : 'up-text']">
+										{{ item.change_rate }}
+									</span>
+									<span class="item-amplitude">振幅 {{ item.amplitude }}</span>
+								</div>
+								<div class="item-time">{{ item.time }}</div>
+							</div>
+						</div>
+						<div v-else class="empty-history">
+							<i class="el-icon-time"></i>
+							<p>暂无浏览记录</p>
+						</div>
+					</div>
+
+					<!-- 搜索结果区域 -->
+					<div class="search-results" v-if="hasSearched">
+						<!-- 加载状态 -->
+						<div v-if="loading" class="loading-state">
+							<el-skeleton :rows="3" animated />
+						</div>
+
+						<!-- 错误提示 -->
+						<div v-else-if="error" class="error-state">
+							<el-result icon="error" :title="error" :sub-title="'请稍后重试'">
+								<template slot="extra">
+									<el-button type="primary" @click="handleMainSearch">重试</el-button>
+								</template>
+							</el-result>
+						</div>
+
+						<!-- 搜索结果 -->
+						<template v-else>
+							<!-- 结果统计 -->
+							<div class="results-header" v-if="totalResults > 0">
+								找到 {{ totalResults }} 条相关结果
+							</div>
+
+							<!-- 结果表格 -->
+							<el-card class="stock-data-card" v-if="results.length > 0">
+								<div slot="header" class="card-header">
+									<span>股票行情数据</span>
+								</div>
+								<el-table :data="results" style="width: 100%" stripe>
+									<el-table-column prop="name" label="名称" min-width="120">
+										<template slot-scope="scope">
+											<el-link type="primary" :href="scope.row.link" target="_blank"
+												@click.native.prevent="handleStockClick(scope.row)">
+												{{ scope.row.name }}
+											</el-link>
+										</template>
+									</el-table-column>
+									<el-table-column prop="latest_price" label="最新价" width="100" align="right">
+										<template slot-scope="scope">
+											<span>{{ scope.row.latest_price }}</span>
+										</template>
+									</el-table-column>
+									<el-table-column prop="change_amount" label="涨跌额" width="100" align="right">
+										<template slot-scope="scope">
+											<span :class="scope.row.change_amount >= 0 ? 'up-text' : 'down-text'">
+												{{ scope.row.change_amount }}
+											</span>
+										</template>
+									</el-table-column>
+									<el-table-column prop="change_rate" label="涨跌幅" width="100" align="right">
+										<template slot-scope="scope">
+											<span
+												:class="scope.row.change_rate.includes('-') ? 'down-text' : 'up-text'">
+												{{ scope.row.change_rate }}
+											</span>
+										</template>
+									</el-table-column>
+									<el-table-column prop="open_price" label="开盘价" width="100" align="left">
+										<template slot-scope="scope">
+											<span class="price-value"
+												:class="getPriceClass(scope.row.open_price, scope.row.previous_close)">
+												{{ scope.row.open_price }}
+											</span>
+										</template>
+									</el-table-column>
+									<el-table-column prop="highest_price" label="最高" width="100" align="left">
+										<template slot-scope="scope">
+											<span class="price-value"
+												:class="getPriceClass(scope.row.highest_price, scope.row.previous_close)">
+												{{ scope.row.highest_price }}
+											</span>
+										</template>
+									</el-table-column>
+									<el-table-column prop="lowest_price" label="最低" width="100" align="left">
+										<template slot-scope="scope">
+											<span class="price-value"
+												:class="getPriceClass(scope.row.lowest_price, scope.row.previous_close)">
+												{{ scope.row.lowest_price }}
+											</span>
+										</template>
+									</el-table-column>
+									<el-table-column prop="previous_close" label="昨收" width="100" align="left">
+										<template slot-scope="scope">
+											<span class="price-value flat">{{ scope.row.previous_close }}</span>
+										</template>
+									</el-table-column>
+									<el-table-column prop="amplitude" label="振幅" width="100" align="right">
+										<template slot-scope="scope">
+											<span class="price-value">{{ scope.row.amplitude }}</span>
+										</template>
+									</el-table-column>
+									<el-table-column prop="latest_time" label="更新时间" min-width="160" align="center" />
+								</el-table>
+
+								<!-- 分页器 -->
+								<div class="pagination-container" v-if="totalResults > pageSize">
+									<el-pagination @current-change="handlePageChange" :current-page.sync="currentPage"
+										:page-size="pageSize" :total="totalResults" layout="prev, pager, next">
+									</el-pagination>
+								</div>
+							</el-card>
+
+							<!-- 空结果提示 -->
+							<el-empty v-else description="未找到相关结果，请尝试其他关键词"></el-empty>
+						</template>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section id="settings" class="page">
+			<div id="settingsApp">
+				<div class="settings-container">
+					<h2 class="page-title">
+						<i class="fas fa-cog fa-spin"></i>
+						股票管理
+					</h2>
+
+					<!-- 添加股票表单 -->
+					<el-card class="add-stock-form">
+						<div slot="header">
+							<span class="card-title">
+								<i class="fas fa-plus-circle"></i>
+								添加股票
+							</span>
+						</div>
+						<el-form :model="stockForm" :rules="rules" ref="stockForm" label-width="100px">
+							<el-form-item label="股票代码" prop="code">
+								<el-input v-model="stockForm.code" placeholder="请输入股票代码"></el-input>
+							</el-form-item>
+							<el-form-item label="股票名称" prop="name">
+								<el-input v-model="stockForm.name" placeholder="请输入股票名称"></el-input>
+							</el-form-item>
+							<el-form-item>
+								<el-button type="primary" @click="submitForm">添加</el-button>
+								<el-button @click="resetForm">重置</el-button>
+							</el-form-item>
+						</el-form>
+					</el-card>
+
+					<!-- 股票列表 -->
+					<el-card class="stock-list">
+						<div slot="header">
+							<span class="card-title">
+								<i class="fas fa-list"></i>
+								已添加股票
+							</span>
+						</div>
+						<el-table :data="paginatedStockList" style="width: 100%" stripe>
+							<el-table-column prop="code" label="股票代码" min-width="33%">
+							</el-table-column>
+							<el-table-column prop="name" label="股票名称" min-width="33%">
+							</el-table-column>
+							<el-table-column label="操作" min-width="34%" align="right">
+								<template slot-scope="scope">
+									<el-button size="mini" @click="handleEdit(scope.$index, scope.row)">编辑</el-button>
+									<el-button size="mini" type="danger"
+										@click="handleDelete(scope.$index, scope.row)">删除</el-button>
+								</template>
+							</el-table-column>
+						</el-table>
+
+						<!-- 添加分页器 -->
+						<div class="pagination-container">
+							<el-pagination @current-change="handleCurrentChange" :current-page.sync="currentPage"
+								:page-size="pageSize" layout="prev, pager, next" :total="total">
+							</el-pagination>
+						</div>
+					</el-card>
+
+					<!-- 编辑对话框 -->
+					<el-dialog title="编辑股票" :visible.sync="editDialogVisible" width="30%" :close-on-click-modal="false"
+						:append-to-body="true" custom-class="edit-dialog">
+						<el-form :model="editingStock" label-width="100px" ref="editForm">
+							<el-form-item label="股票代码">
+								<el-input v-model="editingStock.code" disabled></el-input>
+							</el-form-item>
+							<el-form-item label="股票名称" prop="name">
+								<el-input v-model="editingStock.name" placeholder="输入股票名称"
+									@keyup.enter.native="submitEdit">
+								</el-input>
+							</el-form-item>
+						</el-form>
+						<span slot="footer" class="dialog-footer">
+							<el-button @click="editDialogVisible = false">取 消</el-button>
+							<el-button type="primary" @click="submitEdit">确 定</el-button>
+						</span>
+					</el-dialog>
+				</div>
+			</div>
+		</section>
+	</main>
+
+	<script src="/static/js/api.js"></script>
+	<script src="/static/js/chart_manager.js"></script>
+	<script src="/static/js/main.js"></script>
+	<script src="/static/js/stock_table.js"></script>
+	<script src="/static/js/settings.js"></script>
+	<script src="/static/js/message.js"></script>
+	<script src="/static/js/search.js"></script>
+	<script src="/static/js/tabpages.js"></script>
+</body>
+
+</html>
